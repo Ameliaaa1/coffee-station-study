@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore how a coffee machine can teach a wearable assistant to recognize an action and check its effect.">
+<title>The Coffee Station Study</title>
+<style>
+:root{--ink:#24201c;--muted:#625e59;--line:#d7d5cf;--accent:#593f77;--soft:#f4f1f7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:18px/1.55 Georgia,'Times New Roman',serif}
+main{max-width:1230px;padding:36px 5vw 64px;margin:auto}
+nav,footer{display:flex;gap:1em 1.5em;flex-wrap:wrap;font-size:16px}
+a,button{color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#ac9dbd}
+button{border:0;background:none;cursor:pointer;padding:0;text-align:left}
+a:hover,button:hover{text-decoration-color:currentColor}
+h1,h2,h3{line-height:1.13;letter-spacing:-.02em;font-weight:600}
+h1{font-size:clamp(36px,4.3vw,54px);margin:1.1em 0 .42em;max-width:25ch;text-wrap:balance}
+h2{font-size:26px;margin:1.7em 0 .55em}
+h3{font-size:20px;margin:0 0 .8em}
+p{max-width:68ch;margin:.5em 0 1em}
+.lead{font-size:20px;color:#464039}
+.pair{display:grid;grid-template-columns:1.17fr 1fr;gap:4%;align-items:start}
+figure{margin:0}
+svg{display:block;width:100%;background:#f3f2ee}
+figcaption,small,footer{font-size:15px;color:var(--muted)}
+figcaption{margin-top:.5em}
+#steps{border-top:1px solid var(--line)}
+#steps button{display:grid;grid-template-columns:3em 1fr;width:100%;font-size:17px;padding:.6em .45em;border-bottom:1px solid var(--line)}
+#steps span{color:var(--ink);text-decoration:none}
+button[aria-pressed=true]{background:var(--soft);font-weight:bold}
+#effect{min-height:5em;font-size:17px;padding-top:.4em}
+#effect strong{display:block}
+#stage circle.focus{fill:#fcf6dd;fill-opacity:.42;stroke:#b44d18;stroke-width:3}
+#stage text{font:15px Georgia,serif;fill:#3c3833}
+#stage .leader{stroke:#77736e;fill:none}
+#compare{display:grid;grid-template-columns:1fr 1fr;column-gap:3em}
+article{border-top:1px solid var(--line);padding:1em 0}
+article p{margin:0;font-size:17px}
+article h3{margin-bottom:.4em}
+footer{border-top:1px solid var(--line);margin-top:3em;padding-top:1em}
+@media(max-width:760px){main{padding:24px 18px 44px}.pair,#compare{display:block}nav{gap:14px;font-size:15px}h3{margin-top:1em}article h3{margin-top:0}.lead{font-size:18px}}
+</style></head>
+<body><main>
+<nav><a href="#demo">Interactive example</a><a href="#machines">Machine types</a><a href="#method">Research method</a></nav>
+<h1>The Coffee Station Study</h1>
+<p class="lead">How can a wearable assistant tell whether you pressed the right button? It needs to see the control, follow your hand and check what changed on the machine.</p>
+<section id="demo"><h2>From a manual instruction to a visible action</h2>
+<div class="pair"><figure>
+<svg id="stage" role="img" aria-label="An illustrative espresso machine with a row of buttons, two gauges, a portafilter and a cup" viewBox="0 0 560 390">
+<defs>
+<linearGradient id="ss"><stop stop-color="#999e9e"/><stop offset=".16" stop-color="#f5f6f1"/><stop offset=".6" stop-color="#c8caca"/><stop offset=".9" stop-color="#f1f1ed"/><stop offset="1" stop-color="#939897"/></linearGradient>
+<linearGradient id="d" x2="0" y2="1"><stop stop-color="#484846"/><stop offset="1" stop-color="#1c1c1c"/></linearGradient>
+<g id="gauge"><circle r="20" fill="url(#ss)" stroke="#393b3b"/><circle r="16" fill="#fcfbf4" stroke="#777"/><path d="M-11 4 A12 12 0 1 1 11 4" fill="none" stroke="#333" stroke-dasharray="1 2" stroke-width="3"/><path d="M0 1L-7 -8" stroke="#b14522" stroke-width="2"/></g>
+<g id="key"><rect width="28" height="26" rx="4" fill="#edece7" stroke="#a8aaa7"/><path d="M7 9h11v5q-6 8-11 0zM18 10q7 1 0 5M6 19h14" fill="none" stroke="#282b2b" stroke-width="1.3"/></g>
+</defs>
+<ellipse cx="283" cy="344" rx="202" ry="9" fill="#deddd7"/>
+<path d="M112 315v28h41v-28m257 0v28h41v-28" fill="#2a2b2a"/>
+<rect x="99" y="78" width="364" height="238" rx="9" fill="url(#ss)" stroke="#555"/>
+<rect x="125" y="142" width="311" height="164" rx="3" fill="#9ea3a2"/>
+<rect x="133" y="156" width="296" height="149" fill="url(#ss)"/>
+<path d="M87 77l14-14h358l15 14" fill="#f4f5f2" stroke="#5d6060"/>
+<rect x="86" y="77" width="388" height="91" rx="5" fill="url(#ss)" stroke="#464845"/>
+<rect x="87" y="84" width="386" height="9" fill="url(#d)"/>
+<use href="#gauge" x="141" y="126"/><use href="#gauge" x="418" y="126"/>
+<rect x="180" y="104" width="201" height="46" rx="5" fill="url(#d)"/>
+<use href="#key" x="191" y="114"/><use href="#key" x="228" y="114"/><use href="#key" x="265" y="114"/><use href="#key" x="302" y="114"/><use href="#key" x="339" y="114"/>
+<circle id="lamp" cx="205" cy="109" r="3" fill="#aaa"/>
+<path d="M144 168v53l-32 34v18" stroke="#515152" stroke-width="10" fill="none"/><path d="M145 168v53l-32 34v18" stroke="#eeeee9" stroke-width="3" fill="none"/>
+<path d="M242 168h76l-5 21h-66zM253 192h55l-8 19h-40z" fill="url(#ss)" stroke="#444"/><rect x="242" y="186" width="76" height="10" rx="4" fill="#30302e"/>
+<path d="M269 211v8h22v-8" fill="#56544e"/><path d="M306 192l28 10" stroke="#535251" stroke-width="10"/><path d="M331 202l78 26" stroke="url(#d)" stroke-linecap="round" stroke-width="17"/>
+<path d="M105 288h351l19 22H86z" stroke="#545554" fill="#939694"/>
+<path d="M116 294h330M110 300h343M101 306h359" stroke="#404340" stroke-width="2"/>
+<rect x="85" y="310" width="390" height="18" rx="3" fill="url(#ss)" stroke="#555"/>
+<path id="flow" d="M275 218v43m10-43v43" stroke="#8e4925" stroke-width="3" visibility="hidden"/>
+<g id="cup" fill="#fffefa" stroke="#77726b" stroke-width="1.4">
+<ellipse cx="280" cy="297" rx="46" ry="5"/><path d="M308 265q31-8 21 9t-25 7" fill="none" stroke="#fcfbf8" stroke-width="7"/>
+<path d="M245 255q3 38 23 40h26q17-7 21-40Z"/><ellipse id="surface" cx="280" cy="255" rx="35" ry="5" fill="#e2ded5"/></g>
+<path class="leader" d="M205 92V43h-64M315 275h85l41-16"/><text x="69" y="47">Shot key</text><text x="447" y="263">Cup</text>
+<circle id="focus" class="focus" cx="282" cy="274" r="44"/>
+</svg>
+<figcaption>Figure 1. A generic espresso machine. Select an action to follow the example.</figcaption>
+</figure>
+<div><h3>Example task · Pull a shot</h3>
+<div id="steps">
+<button aria-pressed="true">0:00 <span>Place a cup under the spout</span></button>
+<button aria-pressed="false">0:02 <span>Press the shot key</span></button>
+<button aria-pressed="false">0:04 <span>Check for flow</span></button>
+<button aria-pressed="false">0:08 <span>Observe the end of the pour</span></button>
+</div>
+<p id="effect" aria-live="polite"></p>
+<button id="play">▶ Play example</button>
+</div></div>
+<p><small>This original illustration uses example times. It is separate from the research recordings. The timestamps let you move between actions.</small></p>
+</section>
+<section id="machines"><h2>Six ways to interact with a coffee machine</h2>
+<div id="compare">
+<article><h3>Integrated espresso</h3><p>Grinding, tamping and brewing happen at one station. The same hand movement can target a grinder dial or a steam knob.</p></article>
+<article><h3>Commercial espresso</h3><p>Neighboring group heads often have identical keypads. Which group did the operator select, and which cup is filling?</p></article>
+<article><h3>Bean-to-cup</h3><p>A drink selection can change the screen before any coffee appears. The display and the outlet show different stages of the process.</p></article>
+<article><h3>Capsules and pods</h3><p>Closing the lid, locking it and starting a brew can be separate events. A small light may be the only visible confirmation.</p></article>
+<article><h3>Manual levers</h3><p>Lever movement is easy to see. Pressure can only be read when a visible instrument provides a clear measurement.</p></article>
+<article><h3>Drip coffee</h3><p>Basket placement, the carafe and the batch selector all matter. A scheduled brew can leave a machine idle after a button press.</p></article>
+</div></section>
+<section id="method"><h2>Reading an action in context</h2>
+<p>A manual describes a goal in a few words. A person may make several movements to reach it. The study separates the starting state, the action and the visible response so a wearable assistant can recognize when to wait or ask for a clearer view.</p>
+<p>For example, a light can confirm a key press. It cannot tell you how much coffee reached the cup. If the spout is hidden, the flow remains unknown.</p>
+</section>
+<footer>Public demonstration <a href="#demo">Return to the example</a><a href="https://jxb1st.github.io/allen_espresso_room/">Related work · The Allen School espresso room</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const states=[
+ [280,274,44,'Position','The cup is centered below the spout. The flow has not started.'],
+ [205,126,23,'Key feedback','The small light above the selected key turns green. There is no visible stream yet.'],
+ [280,236,22,'Visible response','Two streams appear between the spout and the cup. The illustration shows flow without estimating pressure.'],
+ [280,263,37,'End state','The streams disappear and the indicator goes dark. The exact volume remains unknown.']
+];
+const keys=[...document.querySelectorAll('#steps button')];
+let timer,position=0;
+function show(n){
+ position=n;
+ const [x,y,r,label,text]=states[n];
+ keys.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===n)));
+ Object.entries({cx:x,cy:y,r}).forEach(([key,v])=>byId('focus').setAttribute(key,v));
+ byId('lamp').setAttribute('fill',[1,2].includes(n)?'#90ff8c':'#aaa');
+ byId('surface').setAttribute('fill',n>=2?'#995724':'#e2ded5');
+ byId('flow').setAttribute('visibility',n===2?'visible':'hidden');
+ const head=document.createElement('strong');head.textContent=label;
+ byId('effect').replaceChildren(head,text);
+}
+function stop(){clearTimeout(timer);timer=null;byId('play').textContent=position===3?'↻ Replay example':'▶ Play example'}
+function advance(){
+ if(position===3){stop();return}
+ byId('play').textContent='Ⅱ Pause example';
+ timer=setTimeout(()=>{show(position+1);advance()},position===2?4000:2000)
+}
+keys.forEach((button,i)=>button.onclick=()=>{show(i);stop()});
+byId('play').onclick=()=>{if(timer){stop();return}if(position===3)show(0);advance()};
+show(0);
+</script></body></html>
