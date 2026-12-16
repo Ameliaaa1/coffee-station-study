@@ -53,7 +53,7 @@ function badge(a,compact=false){
   return n;
 }
 function movement(s){
-  const label=s.atomic_label_en.replace(/single short$/,'single short shot key').replace(/double short$/,'double short shot key');
+  const label=(s.atomic_label_en?.trim() || s.action_primitive.replaceAll('_',' ')).replace(/single short$/,'single short shot key').replace(/double short$/,'double short shot key');
   return label.charAt(0).toUpperCase()+label.slice(1);
 }
 function selectView(front,asReplay){
@@ -376,7 +376,7 @@ async function load(path){
 }
 async function start(){
   const hash=location.hash;
-  index=JSON.parse(await load('study.json'));
+  index=JSON.parse(await load('study.json?v=2'));
   for(const m of Object.values(index.machines)){
     for(const [id,[name,kind,manual,page]] of Object.entries(m.controls))m.controls[id]={name,kind,manual,page};
   }
